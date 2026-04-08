@@ -27,7 +27,10 @@
             --border: #222222;
             --purple: #8a2be2;
             --purple-dark: #6a0dad;
+            --blue: #2b6de2;
+            --green: #00C851;
             --orange: #FF8C00;
+            --gold: #FFD700;
         }
         
         body {
@@ -44,7 +47,7 @@
             box-shadow: 0 0 30px rgba(0,0,0,0.5);
         }
         
-        /* Top Ad Banner - Sobar opre */
+        /* Top Ad Banner - Sobar opre (All ads on top) */
         .top-ad-section {
             background: rgba(0,0,0,0.6);
             padding: 15px 12px;
@@ -209,6 +212,7 @@
             color: white;
         }
         
+        /* Refresh button */
         .refresh-stats {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
@@ -229,6 +233,7 @@
             border-color: var(--purple);
         }
         
+        /* Footer */
         .footer {
             text-align: center;
             padding: 20px;
@@ -267,20 +272,44 @@
         .hidden {
             display: none;
         }
+        
+        .timestamp {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin: 10px 20px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- ========== TOP AD SECTION - ONLY HighPerformanceFormat + Direct Link (Adssterra REMOVED) ========== -->
+        <!-- ========== TOP AD SECTION - ALL ADS ON TOP (SOBAR OPRE) ========== -->
         <div class="top-ad-section">
             <div class="ad-label"><i class="fas fa-ad"></i> Sponsored Advertisement</div>
             
-            <!-- AD 1: HighPerformanceFormat (iframe) -->
+            <!-- AD 1: Adssterra - pl29092313 with container -->
+            <div class="ad-container">
+                <div id="container-e65fd84dde92fdb820f245dd7b14f35c"></div>
+            </div>
+            
+            <div class="ad-divider"></div>
+            
+            <!-- AD 2: Adssterra - pl29092314 -->
+            <div class="ad-container" id="adssterraAd2"></div>
+            
+            <div class="ad-divider"></div>
+            
+            <!-- AD 3 & 4: HighPerformanceFormat (iframe) -->
             <div class="ad-container" id="highperfAd"></div>
             
             <div class="ad-divider"></div>
             
-            <!-- AD 2: Direct Link (profitaleCPMNetwork popunder) -->
+            <!-- AD 5: Adssterra - pl29095433 -->
+            <div class="ad-container" id="adssterraAd3"></div>
+            
+            <div class="ad-divider"></div>
+            
+            <!-- AD 6: Direct Link (profitaleCPMNetwork popunder) -->
             <div class="ad-container">
                 <a href="https://www.profitablecpmratenetwork.com/phjnu00k40?key=54b7f8e8291e1e77045e3d8567bec993" target="_blank" style="color: var(--orange); font-size: 0.8rem; text-decoration: none; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 30px; display: inline-block;">
                     <i class="fas fa-external-link-alt"></i> Advertisement Link
@@ -324,7 +353,7 @@
             </div>
         </div>
         
-        <!-- Detailed Statistics Section -->
+        <!-- Detailed Statistics Section (Total Game Rewards Given removed) -->
         <div class="info-section">
             <div class="info-title">
                 <i class="fas fa-chart-simple"></i> Detailed Statistics
@@ -352,10 +381,7 @@
                 <span class="info-key"><i class="fas fa-chart-line"></i> Active Users (Last 7 days)</span>
                 <span class="info-value" id="activeUsers">--</span>
             </div>
-            <div class="info-item">
-                <span class="info-key"><i class="fas fa-trophy"></i> Total Game Rewards Given</span>
-                <span class="info-value" id="totalGameRewards">--</span>
-            </div>
+            <!-- REMOVED: Total Game Rewards Given row -->
         </div>
         
         <!-- Footer -->
@@ -383,7 +409,7 @@
             appId: "1:109416949734:web:53f52de7899d65a04c9827"
         };
         
-        // Initialize Firebase
+        // Initialize Firebase (no auth needed - public read)
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
@@ -396,22 +422,24 @@
         const approvedWithdrawalsEl = document.getElementById('approvedWithdrawals');
         const pendingGameTasksEl = document.getElementById('pendingGameTasks');
         const activeUsersEl = document.getElementById('activeUsers');
-        const totalGameRewardsEl = document.getElementById('totalGameRewards');
+        // Removed: totalGameRewardsEl
         const lastUpdatedEl = document.getElementById('lastUpdated');
         const loadingOverlay = document.getElementById('loadingOverlay');
         const refreshBtn = document.getElementById('refreshBtn');
         
         let autoRefreshInterval = null;
         
-        // Fetch app statistics (No total paid amount)
+        // Function to fetch and display app statistics (No total paid amount anywhere, game rewards removed)
         async function fetchAppStatistics() {
             try {
                 loadingOverlay.classList.remove('hidden');
                 
+                // Get all users
                 const usersSnapshot = await database.ref('users').once('value');
                 const users = usersSnapshot.val() || {};
                 const totalUsers = Object.keys(users).length;
                 
+                // Initialize counters
                 let totalReferrals = 0;
                 let totalTasksCompleted = 0;
                 let totalGameSubmissions = 0;
@@ -419,35 +447,41 @@
                 let approvedWithdrawals = 0;
                 let pendingGameCount = 0;
                 let activeUsersCount = 0;
-                let totalGameRewardsSum = 0;
                 const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
                 
+                // Loop through all users to calculate stats
                 for (const userId in users) {
                     const user = users[userId];
                     
+                    // Referrals count
                     if (user.referrals && Array.isArray(user.referrals)) {
                         totalReferrals += user.referrals.length;
                     }
                     
+                    // Tasks completed
                     if (user.tasksCompleted && Array.isArray(user.tasksCompleted)) {
                         totalTasksCompleted += user.tasksCompleted.length;
                     }
                     
+                    // Game tasks / submissions
                     if (user.gameTasks && typeof user.gameTasks === 'object') {
                         const gameTasks = Object.values(user.gameTasks);
                         totalGameSubmissions += gameTasks.length;
+                        
+                        // Count pending game tasks
                         const pendingGames = gameTasks.filter(t => t && t.status === 'pending');
                         pendingGameCount += pendingGames.length;
-                        const approvedGames = gameTasks.filter(t => t && t.status === 'approved' && t.reward);
-                        totalGameRewardsSum += approvedGames.reduce((sum, t) => sum + (t.reward || 0), 0);
+                        // Removed: summing approved game rewards (totalGameRewardsSum)
                     }
                     
+                    // Withdrawal history
                     if (user.withdrawalHistory && Array.isArray(user.withdrawalHistory)) {
                         totalWithdrawals += user.withdrawalHistory.length;
                         const approved = user.withdrawalHistory.filter(w => w.status === 'approved' || w.status === 'completed');
                         approvedWithdrawals += approved.length;
                     }
                     
+                    // Active users (lastActive within 7 days)
                     if (user.lastActive) {
                         const lastActive = new Date(user.lastActive).getTime();
                         if (lastActive >= sevenDaysAgo) {
@@ -456,6 +490,7 @@
                     }
                 }
                 
+                // Update all DOM elements
                 totalUsersEl.textContent = totalUsers.toLocaleString();
                 totalReferralsEl.textContent = totalReferrals.toLocaleString();
                 totalTasksEl.textContent = totalTasksCompleted.toLocaleString();
@@ -464,25 +499,29 @@
                 approvedWithdrawalsEl.textContent = approvedWithdrawals.toLocaleString();
                 pendingGameTasksEl.textContent = pendingGameCount.toLocaleString();
                 activeUsersEl.textContent = activeUsersCount.toLocaleString();
-                totalGameRewardsEl.textContent = '$' + totalGameRewardsSum.toFixed(4);
+                // Removed: totalGameRewardsEl.textContent assignment
                 lastUpdatedEl.textContent = new Date().toLocaleTimeString() + ' ' + new Date().toLocaleDateString();
                 
                 loadingOverlay.classList.add('hidden');
+                
             } catch (error) {
-                console.error('Error fetching stats:', error);
+                console.error('Error fetching statistics:', error);
                 loadingOverlay.classList.add('hidden');
                 lastUpdatedEl.textContent = 'Error loading data';
             }
         }
         
+        // Initial fetch
         fetchAppStatistics();
         
+        // Auto-refresh every 30 seconds
         function startAutoRefresh() {
             if (autoRefreshInterval) clearInterval(autoRefreshInterval);
             autoRefreshInterval = setInterval(fetchAppStatistics, 30000);
         }
         startAutoRefresh();
         
+        // Manual refresh button
         if (refreshBtn) {
             refreshBtn.addEventListener('click', () => {
                 fetchAppStatistics();
@@ -491,11 +530,30 @@
             });
         }
         
-        // ========== LOAD ONLY HighPerformanceFormat Ad (Adssterra REMOVED) ==========
-        function loadAds() {
-            // HighPerformanceFormat ad (iframe)
+        // ========== LOAD ALL 6 ADS ==========
+        function loadAllAds() {
+            // AD 1: Container ad (container-e65fd84dde92fdb820f245dd7b14f35c)
+            const containerDiv = document.getElementById('container-e65fd84dde92fdb820f245dd7b14f35c');
+            if (containerDiv) {
+                const containerScript = document.createElement('script');
+                containerScript.async = true;
+                containerScript.setAttribute('data-cfasync', 'false');
+                containerScript.src = "https://pl29092313.profitablecpmratenetwork.com/e65fd84dde92fdb820f245dd7b14f35c/invoke.js";
+                containerDiv.appendChild(containerScript);
+            }
+            
+            // AD 2: Adssterra - pl29092314
+            const ads2Div = document.getElementById('adssterraAd2');
+            if (ads2Div) {
+                const script2 = document.createElement('script');
+                script2.src = "https://pl29092314.profitablecpmratenetwork.com/4b/4b/8c/4b4b8c4b394def3d133a8c7aa2ad983e.js";
+                ads2Div.appendChild(script2);
+            }
+            
+            // AD 3 & 4: HighPerformanceFormat (iframe)
             const highperfDiv = document.getElementById('highperfAd');
             if (highperfDiv) {
+                // atOptions script
                 const atOptScript = document.createElement('script');
                 atOptScript.innerHTML = `
                     atOptions = {
@@ -508,29 +566,62 @@
                 `;
                 highperfDiv.appendChild(atOptScript);
                 
+                // invoke script
                 const invokeScript = document.createElement('script');
                 invokeScript.src = "https://www.highperformanceformat.com/3a8ec44a8a50de169a61c179c234394f/invoke.js";
                 highperfDiv.appendChild(invokeScript);
             }
             
-            // Direct link popunder (opens on first click)
-            const linkUrl = "https://www.profitablecpmratenetwork.com/phjnu00k40?key=54b7f8e8291e1e77045e3d8567bec993";
-            const openPopunder = () => {
-                window.open(linkUrl, '_blank');
-                document.removeEventListener('click', openPopunder);
-                document.removeEventListener('touchstart', openPopunder);
-            };
-            document.addEventListener('click', openPopunder);
-            document.addEventListener('touchstart', openPopunder);
+            // AD 5: Adssterra - pl29095433
+            const ads3Div = document.getElementById('adssterraAd3');
+            if (ads3Div) {
+                const script3 = document.createElement('script');
+                script3.src = "https://pl29095433.profitablecpmratenetwork.com/40/3e/0a/403e0a3ea3615bd80f0905cb5cc1702a.js";
+                ads3Div.appendChild(script3);
+            }
+            
+            // AD 6: Direct link - already in HTML as href, but also open automatically as popunder
+            setTimeout(() => {
+                // Optional: Auto-open popunder once (user interaction may be required by browsers)
+                // We'll add a click event on body to open it (better user experience)
+                const linkUrl = "https://www.profitablecpmratenetwork.com/phjnu00k40?key=54b7f8e8291e1e77045e3d8567bec993";
+                const openPopunder = () => {
+                    window.open(linkUrl, '_blank');
+                    document.removeEventListener('click', openPopunder);
+                    document.removeEventListener('touchstart', openPopunder);
+                };
+                // Open on first user interaction (to comply with browser popup policies)
+                document.addEventListener('click', openPopunder);
+                document.addEventListener('touchstart', openPopunder);
+            }, 100);
         }
         
+        // Load all ads when page is ready
         window.addEventListener('load', () => {
-            loadAds();
+            loadAllAds();
         });
         
-        console.log('Earn For Earn Dashboard - Adssterra REMOVED');
-        console.log('Only HighPerformanceFormat + Direct Link ad active');
-        console.log('Showing app statistics only (no total paid amount)');
+        console.log('Earn For Earn Public Dashboard - No Login Required');
+        console.log('All 6 ad codes loaded at top section as requested');
+        console.log('Ads: pl29092313, pl29092314, HighPerformanceFormat, pl29095433, Direct Link');
+        console.log('Showing app statistics only (no total paid amount, no total game rewards)');
     </script>
+    
+    <!-- Backup ad scripts to ensure they load -->
+    <div style="display: none;">
+        <script async="async" data-cfasync="false" src="https://pl29092313.profitablecpmratenetwork.com/e65fd84dde92fdb820f245dd7b14f35c/invoke.js"></script>
+        <script src="https://pl29092314.profitablecpmratenetwork.com/4b/4b/8c/4b4b8c4b394def3d133a8c7aa2ad983e.js"></script>
+        <script>
+            atOptions = {
+                'key' : '3a8ec44a8a50de169a61c179c234394f',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/3a8ec44a8a50de169a61c179c234394f/invoke.js"></script>
+        <script src="https://pl29095433.profitablecpmratenetwork.com/40/3e/0a/403e0a3ea3615bd80f0905cb5cc1702a.js"></script>
+    </div>
 </body>
 </html>

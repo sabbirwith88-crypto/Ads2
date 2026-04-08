@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Earn For Earn - Live App Statistics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #111111;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border: #222222;
+            --purple: #8a2be2;
+            --purple-dark: #6a0dad;
+            --orange: #FF8C00;
+        }
+        
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0c15, #03050b);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        
+        /* Top Ad Banner - Sobar opre */
+        .top-ad-section {
+            background: rgba(0,0,0,0.6);
+            padding: 15px 12px;
+            text-align: center;
+            border-bottom: 2px solid var(--purple);
+        }
+        
+        .ad-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .ad-label i {
+            color: var(--orange);
+        }
+        
+        .ad-divider {
+            margin: 12px 0;
+            border-top: 1px dashed rgba(255,255,255,0.1);
+        }
+        
+        .ad-container {
+            min-height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        
+        .app-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 5px;
+        }
+        
+        .live-badge {
+            display: inline-block;
+            background: #ff4444;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 30px;
+            margin-left: 8px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px 15px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--purple);
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--purple);
+            margin-bottom: 12px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--purple));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        
+        /* Info Section */
+        .info-section {
+            background: var(--bg-card);
+            margin: 20px;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .info-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--purple);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-key {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: white;
+        }
+        
+        .refresh-stats {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 6px 14px;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+        
+        .refresh-stats:hover {
+            color: white;
+            border-color: var(--purple);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 10px;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== TOP AD SECTION - ONLY HighPerformanceFormat + Direct Link (Adssterra REMOVED) ========== -->
+        <div class="top-ad-section">
+            <div class="ad-label"><i class="fas fa-ad"></i> Sponsored Advertisement</div>
+            
+            <!-- AD 1: HighPerformanceFormat (iframe) -->
+            <div class="ad-container" id="highperfAd"></div>
+            
+            <div class="ad-divider"></div>
+            
+            <!-- AD 2: Direct Link (profitaleCPMNetwork popunder) -->
+            <div class="ad-container">
+                <a href="https://www.profitablecpmratenetwork.com/phjnu00k40?key=54b7f8e8291e1e77045e3d8567bec993" target="_blank" style="color: var(--orange); font-size: 0.8rem; text-decoration: none; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 30px; display: inline-block;">
+                    <i class="fas fa-external-link-alt"></i> Advertisement Link
+                </a>
+            </div>
+        </div>
+        
+        <!-- Header / App Info -->
+        <div class="header">
+            <div class="app-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="app-title">
+                Earn For Earn
+                <span class="live-badge">LIVE</span>
+            </div>
+            <div class="app-subtitle">Real-time App Statistics Dashboard</div>
+        </div>
+        
+        <!-- Stats Grid - App Statistics (No total paid amount anywhere) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value" id="totalUsers">--</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-friends"></i></div>
+                <div class="stat-value" id="totalReferrals">--</div>
+                <div class="stat-label">Total Referrals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+                <div class="stat-value" id="totalTasks">--</div>
+                <div class="stat-label">Tasks Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-gamepad"></i></div>
+                <div class="stat-value" id="totalGameSubmissions">--</div>
+                <div class="stat-label">Game Submissions</div>
+            </div>
+        </div>
+        
+        <!-- Detailed Statistics Section -->
+        <div class="info-section">
+            <div class="info-title">
+                <i class="fas fa-chart-simple"></i> Detailed Statistics
+                <div class="refresh-stats" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </div>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-calendar"></i> Last Updated</span>
+                <span class="info-value" id="lastUpdated">Loading...</span>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-wallet"></i> Withdrawal Requests</span>
+                <span class="info-value" id="totalWithdrawals">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-check-circle"></i> Approved Withdrawals</span>
+                <span class="info-value" id="approvedWithdrawals">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-clock"></i> Pending Game Verifications</span>
+                <span class="info-value" id="pendingGameTasks">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-chart-line"></i> Active Users (Last 7 days)</span>
+                <span class="info-value" id="activeUsers">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-key"><i class="fas fa-trophy"></i> Total Game Rewards Given</span>
+                <span class="info-value" id="totalGameRewards">--</span>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p><i class="fas fa-shield-alt"></i> Secure • Real-time Firebase Data</p>
+            <p style="margin-top: 8px;">© 2026 Earn For Earn • All statistics are live from database</p>
+            <p style="margin-top: 5px; font-size: 0.65rem;">No payment information displayed • Public dashboard</p>
+        </div>
+    </div>
+    
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmTdb5ejQtgYxmkfLc575HcBN8pMhrBPM",
+            authDomain: "earn-for-earn-55d3e.firebaseapp.com",
+            databaseURL: "https://earn-for-earn-55d3e-default-rtdb.firebaseio.com",
+            projectId: "earn-for-earn-55d3e",
+            storageBucket: "earn-for-earn-55d3e.firebasestorage.app",
+            messagingSenderId: "109416949734",
+            appId: "1:109416949734:web:53f52de7899d65a04c9827"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // DOM Elements
+        const totalUsersEl = document.getElementById('totalUsers');
+        const totalReferralsEl = document.getElementById('totalReferrals');
+        const totalTasksEl = document.getElementById('totalTasks');
+        const totalGameSubmissionsEl = document.getElementById('totalGameSubmissions');
+        const totalWithdrawalsEl = document.getElementById('totalWithdrawals');
+        const approvedWithdrawalsEl = document.getElementById('approvedWithdrawals');
+        const pendingGameTasksEl = document.getElementById('pendingGameTasks');
+        const activeUsersEl = document.getElementById('activeUsers');
+        const totalGameRewardsEl = document.getElementById('totalGameRewards');
+        const lastUpdatedEl = document.getElementById('lastUpdated');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const refreshBtn = document.getElementById('refreshBtn');
+        
+        let autoRefreshInterval = null;
+        
+        // Fetch app statistics (No total paid amount)
+        async function fetchAppStatistics() {
+            try {
+                loadingOverlay.classList.remove('hidden');
+                
+                const usersSnapshot = await database.ref('users').once('value');
+                const users = usersSnapshot.val() || {};
+                const totalUsers = Object.keys(users).length;
+                
+                let totalReferrals = 0;
+                let totalTasksCompleted = 0;
+                let totalGameSubmissions = 0;
+                let totalWithdrawals = 0;
+                let approvedWithdrawals = 0;
+                let pendingGameCount = 0;
+                let activeUsersCount = 0;
+                let totalGameRewardsSum = 0;
+                const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+                
+                for (const userId in users) {
+                    const user = users[userId];
+                    
+                    if (user.referrals && Array.isArray(user.referrals)) {
+                        totalReferrals += user.referrals.length;
+                    }
+                    
+                    if (user.tasksCompleted && Array.isArray(user.tasksCompleted)) {
+                        totalTasksCompleted += user.tasksCompleted.length;
+                    }
+                    
+                    if (user.gameTasks && typeof user.gameTasks === 'object') {
+                        const gameTasks = Object.values(user.gameTasks);
+                        totalGameSubmissions += gameTasks.length;
+                        const pendingGames = gameTasks.filter(t => t && t.status === 'pending');
+                        pendingGameCount += pendingGames.length;
+                        const approvedGames = gameTasks.filter(t => t && t.status === 'approved' && t.reward);
+                        totalGameRewardsSum += approvedGames.reduce((sum, t) => sum + (t.reward || 0), 0);
+                    }
+                    
+                    if (user.withdrawalHistory && Array.isArray(user.withdrawalHistory)) {
+                        totalWithdrawals += user.withdrawalHistory.length;
+                        const approved = user.withdrawalHistory.filter(w => w.status === 'approved' || w.status === 'completed');
+                        approvedWithdrawals += approved.length;
+                    }
+                    
+                    if (user.lastActive) {
+                        const lastActive = new Date(user.lastActive).getTime();
+                        if (lastActive >= sevenDaysAgo) {
+                            activeUsersCount++;
+                        }
+                    }
+                }
+                
+                totalUsersEl.textContent = totalUsers.toLocaleString();
+                totalReferralsEl.textContent = totalReferrals.toLocaleString();
+                totalTasksEl.textContent = totalTasksCompleted.toLocaleString();
+                totalGameSubmissionsEl.textContent = totalGameSubmissions.toLocaleString();
+                totalWithdrawalsEl.textContent = totalWithdrawals.toLocaleString();
+                approvedWithdrawalsEl.textContent = approvedWithdrawals.toLocaleString();
+                pendingGameTasksEl.textContent = pendingGameCount.toLocaleString();
+                activeUsersEl.textContent = activeUsersCount.toLocaleString();
+                totalGameRewardsEl.textContent = '$' + totalGameRewardsSum.toFixed(4);
+                lastUpdatedEl.textContent = new Date().toLocaleTimeString() + ' ' + new Date().toLocaleDateString();
+                
+                loadingOverlay.classList.add('hidden');
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+                loadingOverlay.classList.add('hidden');
+                lastUpdatedEl.textContent = 'Error loading data';
+            }
+        }
+        
+        fetchAppStatistics();
+        
+        function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(fetchAppStatistics, 30000);
+        }
+        startAutoRefresh();
+        
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                fetchAppStatistics();
+                refreshBtn.style.opacity = '0.6';
+                setTimeout(() => { refreshBtn.style.opacity = '1'; }, 300);
+            });
+        }
+        
+        // ========== LOAD ONLY HighPerformanceFormat Ad (Adssterra REMOVED) ==========
+        function loadAds() {
+            // HighPerformanceFormat ad (iframe)
+            const highperfDiv = document.getElementById('highperfAd');
+            if (highperfDiv) {
+                const atOptScript = document.createElement('script');
+                atOptScript.innerHTML = `
+                    atOptions = {
+                        'key' : '3a8ec44a8a50de169a61c179c234394f',
+                        'format' : 'iframe',
+                        'height' : 50,
+                        'width' : 320,
+                        'params' : {}
+                    };
+                `;
+                highperfDiv.appendChild(atOptScript);
+                
+                const invokeScript = document.createElement('script');
+                invokeScript.src = "https://www.highperformanceformat.com/3a8ec44a8a50de169a61c179c234394f/invoke.js";
+                highperfDiv.appendChild(invokeScript);
+            }
+            
+            // Direct link popunder (opens on first click)
+            const linkUrl = "https://www.profitablecpmratenetwork.com/phjnu00k40?key=54b7f8e8291e1e77045e3d8567bec993";
+            const openPopunder = () => {
+                window.open(linkUrl, '_blank');
+                document.removeEventListener('click', openPopunder);
+                document.removeEventListener('touchstart', openPopunder);
+            };
+            document.addEventListener('click', openPopunder);
+            document.addEventListener('touchstart', openPopunder);
+        }
+        
+        window.addEventListener('load', () => {
+            loadAds();
+        });
+        
+        console.log('Earn For Earn Dashboard - Adssterra REMOVED');
+        console.log('Only HighPerformanceFormat + Direct Link ad active');
+        console.log('Showing app statistics only (no total paid amount)');
+    </script>
+</body>
+</html>
